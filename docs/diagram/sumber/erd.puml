@@ -1,0 +1,83 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+ BackgroundColor #FFFFFF
+ BorderColor #1B3A6B
+ HeaderBackgroundColor #EAF0F9
+}
+hide circle
+hide methods
+entity users {
+  * id : bigint <<PK>>
+--
+name, username, email
+password (hash), role
+no_telp, alamat, login_aktif
+}
+entity kategoris {
+  * id : bigint <<PK>>
+--
+nama
+}
+entity layanans {
+  * id : bigint <<PK>>
+--
+kategori_id <<FK>>
+nama, slug, bidang
+estimasi_hari, aktif
+}
+entity berkas {
+  * id : bigint <<PK>>
+--
+nomor_berkas, tahun_berkas
+klien_id <<FK>>, staf_id <<FK>>
+layanan_id <<FK>>
+status, posisi_berkas
+target_selesai, catatan_internal
+}
+entity riwayat_berkas {
+  * id : bigint <<PK>>
+--
+berkas_id <<FK>>, user_id <<FK>>
+status, catatan, tampil_ke_klien
+}
+entity dokumen_berkas {
+  * id : bigint <<PK>>
+--
+berkas_id <<FK>>, diunggah_oleh <<FK>>
+nama_asli, path, mime, ukuran
+hasil_pemeriksaan
+}
+entity booking_konsultasis {
+  * id : bigint <<PK>>
+--
+kode, user_id <<FK>>, layanan_id <<FK>>
+tanggal, jam, status
+usulan_tanggal, usulan_jam
+}
+entity panduan_layanans {
+  * id : bigint <<PK>>
+--
+layanan_id <<FK>>, slug, judul
+kelompok, body, published
+}
+entity pemeriksaan_berkas {
+  * id : bigint <<PK>>
+--
+berkas_id <<FK>>, user_id <<FK>>
+tindakan, catatan
+}
+kategoris ||--o{ layanans
+layanans ||--o{ berkas
+users ||--o{ berkas : klien
+berkas ||--o{ riwayat_berkas
+berkas ||--o{ dokumen_berkas
+berkas ||--o{ pemeriksaan_berkas
+users ||--o{ booking_konsultasis
+layanans ||--o{ booking_konsultasis
+layanans ||--o{ panduan_layanans
+@enduml

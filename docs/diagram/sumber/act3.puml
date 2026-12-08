@@ -1,0 +1,29 @@
+@startuml
+!include gaya.iuml
+|#F4F7FB|Klien|
+start
+:Membuka berkas milik sendiri;
+repeat
+  :Memilih dokumen untuk diunggah;
+  |#FFFFFF|Sistem|
+  if (Format PDF/gambar/DOC(X)/XLS(X)/ZIP\ndan ukuran <= 20 MB?) then (tidak)
+    :Menampilkan pesan format/ukuran;
+    detach
+  else (ya)
+    :Menyimpan dokumen di
+    penyimpanan privat;
+  endif
+  |#FBF5E6|Staf|
+  :Memeriksa dokumen;
+  if (Sesuai persyaratan?) then (ya)
+    :Menandai "Diterima";
+  else (tidak)
+    :Menandai "Perlu perbaikan"
+    dan menulis alasan (wajib);
+    |#F4F7FB|Klien|
+    :Membaca alasan perbaikan;
+  endif
+  |#F4F7FB|Klien|
+repeat while (Masih ada dokumen\nyang perlu diperbaiki?) is (ya) not (tidak)
+stop
+@enduml

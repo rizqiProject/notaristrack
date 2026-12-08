@@ -1,0 +1,60 @@
+@startuml
+!include gaya.iuml
+left to right direction
+skinparam actorStyle awesome
+skinparam nodesep 18
+skinparam ranksep 70
+actor "Pengunjung" as P
+actor "Klien" as K
+actor "Staf" as S
+actor "Notaris/PPAT" as N
+rectangle "NotarisTrack" {
+  package "Layanan Publik" {
+    usecase "UC-01 Melihat layanan dan panduan" as U1
+    usecase "UC-02 Mencetak daftar persiapan" as U2
+    usecase "UC-03 Mengecek status berkas" as U3
+    usecase "UC-04 Mendaftar akun klien" as U4
+    usecase "UC-19 Bertanya kepada asisten AI" as U19
+  }
+  usecase "UC-05 Masuk dan keluar akun" as U5
+  package "Portal Klien" {
+    usecase "UC-06 Memantau berkas milik sendiri" as U6
+    usecase "UC-07 Mengunggah dokumen" as U7
+    usecase "UC-08 Memesan konsultasi" as U8
+    usecase "UC-09 Mencetak bukti konsultasi" as U9
+  }
+  package "Kantor" {
+    usecase "UC-10 Membuat dan memperbarui berkas" as U10
+    usecase "UC-11 Memeriksa dokumen" as U11
+    usecase "UC-12 Mencatat tindak lanjut" as U12
+    usecase "UC-13 Mengelola booking konsultasi" as U13
+    usecase "UC-14 Mengajukan bahan pemeriksaan" as U14
+    usecase "UC-18 Melihat dan mengunduh laporan" as U18
+    usecase "UC-15 Memutuskan pemeriksaan" as U15
+    usecase "UC-16 Mengelola layanan, kategori, pengguna" as U16
+    usecase "UC-17 Mengelola panduan" as U17
+  }
+}
+P --> U1
+P --> U2
+P --> U3
+P --> U4
+P --> U19
+K --> U5
+K --> U6
+K --> U7
+K --> U8
+U9 .> U8 : <<extend>>
+U5 <-- S
+U10 <-- S
+U11 <-- S
+U12 <-- S
+U13 <-- S
+U14 <-- S
+U18 <-- S
+U15 <-- N
+U16 <-- N
+U17 <-- N
+P <|-- K
+S <|-- N
+@enduml

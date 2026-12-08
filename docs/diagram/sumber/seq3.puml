@@ -1,0 +1,28 @@
+@startuml
+!include gaya.iuml
+autonumber
+actor Pengunjung
+participant "View Blade\ncek-status" as V
+participant "Route + Middleware\nthrottle:10,1" as R
+participant "CekStatusController" as C
+participant "Model Berkas\n+ RiwayatBerkas" as M
+database "MySQL" as DB
+Pengunjung -> V : Mengisi nomor dan tahun berkas
+V -> R : POST /cek-status
+alt lebih dari 10 percobaan per menit
+  R --> V : 429 Terlalu banyak percobaan
+else masih dalam batas
+  R -> C : periksa(request)
+  C -> C : validate nomor + tahun,\nnormalisasi nomor
+  C -> M : cari berkas (kolom aman saja)
+  M -> DB : SELECT nomor, layanan, status,\nposisi, target_selesai
+  alt tidak ditemukan
+    C --> V : "Berkas belum ditemukan"
+  else ditemukan
+    C -> M : riwayat dengan tampil_ke_klien = true
+    M -> DB : SELECT riwayat_berkas
+    C --> V : view publik.hasil (Cache-Control: no-store)
+  end
+end
+V --> Pengunjung : Status, posisi, riwayat\n(tanpa nama, kontak, dokumen)
+@enduml

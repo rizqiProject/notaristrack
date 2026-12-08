@@ -1,0 +1,46 @@
+@startuml
+!include gaya.iuml
+|#F4F7FB|Klien|
+start
+:Memilih layanan, tanggal,
+dan jam konsultasi;
+|#FFFFFF|Sistem|
+if (Valid? (waktu belum lewat,\nhari dan jam kerja,\nmaks. 3 janji menunggu)) then (tidak)
+  :Menampilkan pesan kesalahan
+  agar klien memilih ulang;
+  stop
+else (ya)
+  :Menyimpan janji berstatus
+  "Menunggu" + kode BKG;
+endif
+|#FBF5E6|Staf|
+:Meninjau permintaan;
+switch (Keputusan staf)
+case (terima)
+  :Status "Dikonfirmasi";
+case (usulkan waktu lain)
+  :Status "Usulan ulang"
+  dengan tanggal dan jam baru;
+  |#F4F7FB|Klien|
+  if (Setuju usulan?) then (ya)
+    :Menyetujui usulan;
+    |#FFFFFF|Sistem|
+    :Status "Dikonfirmasi";
+  else (tidak)
+    |#F4F7FB|Klien|
+    :Membatalkan janji;
+    stop
+  endif
+case (tolak)
+  |#FBF5E6|Staf|
+  :Status "Ditolak"
+  dengan alasan;
+  stop
+endswitch
+|#F4F7FB|Klien|
+:Mencetak bukti janji (kode QR)
+dan datang ke kantor;
+|#FBF5E6|Staf|
+:Menandai konsultasi "Selesai";
+stop
+@enduml

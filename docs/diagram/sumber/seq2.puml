@@ -1,0 +1,32 @@
+@startuml
+!include gaya.iuml
+autonumber
+actor Staf
+actor "Notaris/PPAT" as N
+participant "PemeriksaanBerkas\nController" as C
+participant "Model Berkas" as B
+participant "Model\nPemeriksaanBerkas" as P
+database "MySQL" as DB
+Staf -> C : POST /berkas/{id}/ajukan-pemeriksaan\n(versi_bahan)
+C -> B : cek versi bahan terbaru
+B -> DB : UPDATE status_pemeriksaan = menunggu
+C --> Staf : Bahan masuk antrean notaris
+N -> C : GET /pemeriksaan-berkas
+C -> DB : SELECT berkas menunggu pemeriksaan
+C --> N : Daftar bahan yang perlu diperiksa
+N -> C : PUT /berkas/{id}/keputusan-pemeriksaan\n(keputusan, catatan)
+C -> C : validate + pastikan peran notaris
+alt versi bahan sudah berubah
+  C --> N : Tolak, minta muat ulang halaman
+else versi sama
+  C -> B : status_pemeriksaan = disetujui / perlu_perbaikan
+  B -> DB : UPDATE berkas
+  C -> P : catat keputusan dan arahan
+  P -> DB : INSERT pemeriksaan_berkas
+  C --> N : Hasil pemeriksaan tersimpan
+end
+opt bahan diubah setelah disetujui
+  Staf -> B : bahanBerubah()
+  B -> DB : versi_bahan + 1, persetujuan dibatalkan
+end
+@enduml

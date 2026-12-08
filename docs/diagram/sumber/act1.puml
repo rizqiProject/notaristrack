@@ -1,0 +1,49 @@
+@startuml
+!include gaya.iuml
+|#F4F7FB|Klien|
+start
+:Menyerahkan dokumen
+dan permohonan ke kantor;
+|#FFFFFF|Staf|
+:Mencatat berkas baru
+(klien, layanan, target);
+|#F4F7FB|Sistem|
+:Memberi nomor berkas
+otomatis (00012 / 2026)
+dan riwayat "Berkas diterima";
+|#FFFFFF|Staf|
+:Memeriksa kelengkapan dokumen;
+while (Dokumen kurang?) is (ya)
+  :Status "Menunggu kelengkapan"
+  + catatan pihak yang ditunggu;
+  |#F4F7FB|Klien|
+  :Melengkapi atau mengunggah
+  dokumen pengganti;
+  |#FFFFFF|Staf|
+endwhile (tidak)
+:Status "Sedang diproses",
+menyusun bahan akta;
+if (Layanan wajib diperiksa notaris?) then (ya)
+  :Mengajukan bahan pemeriksaan;
+  |#FBF5E6|Notaris/PPAT|
+  :Memeriksa bahan akta;
+  while (Perlu perbaikan?) is (ya)
+    :Memberi arahan perbaikan;
+    |#FFFFFF|Staf|
+    :Memperbaiki bahan dan mengajukan ulang
+    (persetujuan lama otomatis batal);
+    |#FBF5E6|Notaris/PPAT|
+    :Memeriksa bahan akta;
+  endwhile (setuju)
+  |#FFFFFF|Staf|
+else (tidak)
+endif
+:Tahap penandatanganan
+dan pengurusan di instansi;
+:Status "Pengurusan selesai"
+lalu "Dokumen diserahkan";
+|#F4F7FB|Klien|
+:Melihat riwayat berkas
+di portal atau Cek berkas;
+stop
+@enduml

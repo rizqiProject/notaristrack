@@ -1,0 +1,33 @@
+@startuml
+!include gaya.iuml
+autonumber
+actor Klien
+participant "View Blade\nbooking/create" as V
+participant "Route + Middleware\nauth, role:klien" as R
+participant "KlienBooking\nController" as C
+participant "AgendaKonsultasi" as A
+participant "Model\nBookingKonsultasi" as M
+database "MySQL" as DB
+Klien -> V : Memilih layanan, tanggal, jam
+V -> R : POST /booking-saya
+R -> C : store(request)
+C -> M : tandai janji lama yang kedaluwarsa
+M -> DB : UPDATE status = kedaluwarsa\n(waktu sudah lewat)
+C -> C : validate layanan, tanggal, jam, catatan
+C -> A : waktu(tanggal, jam)
+A -> A : cek waktu belum lewat,\nhari dan jam layanan kantor
+alt waktu tidak tersedia
+  A --> V : kembali + pesan kesalahan
+else tersedia
+  C -> M : hitung janji berstatus menunggu
+  M -> DB : SELECT COUNT(*)
+  alt sudah 3 janji menunggu
+    C --> V : kembali + pesan batas 3 janji
+  else boleh
+    C -> M : create(kode BKG-xxxxxx, status menunggu)
+    M -> DB : INSERT booking_konsultasis
+    C --> V : redirect ke Jadwal konsultasi + pesan sukses
+  end
+end
+V --> Klien : Janji menunggu konfirmasi kantor
+@enduml

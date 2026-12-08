@@ -1,0 +1,30 @@
+@startuml
+!include gaya.iuml
+autonumber
+actor Staf
+participant "View Blade\nberkas/create" as V
+participant "Route + Middleware\nauth, role:notaris,staf" as R
+participant "BerkasController" as C
+participant "Model Berkas\n+ RiwayatBerkas" as M
+database "MySQL" as DB
+Staf -> V : Mengisi formulir berkas baru
+V -> R : POST /berkas
+R -> R : Cek login dan peran
+alt bukan staf/notaris
+  R --> V : 403 Akses tidak tersedia
+else diizinkan
+  R -> C : store(request)
+  C -> C : validate(klien, layanan,\npenanggung jawab, target)
+  alt input tidak valid
+    C --> V : kembali + pesan kesalahan
+  else valid
+    C -> M : DB::transaction
+    M -> DB : INSERT berkas (status diterima)
+    M -> DB : INSERT riwayat_berkas
+    C -> M : buat nomor berkas per tahun
+    M -> DB : UPDATE nomor_berkas = 00012 / 2026
+    C --> V : redirect ke detail berkas + pesan sukses
+  end
+end
+V --> Staf : Detail berkas dan nomor berkas
+@enduml
